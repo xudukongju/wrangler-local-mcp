@@ -1,0 +1,64 @@
+{
+  "name": "wrangler-local-mcp",
+  "version": "0.1.0",
+  "description": "Read-only dual-mode MCP server and diagnostic CLI for Cloudflare Wrangler / Miniflare v3 local development state (D1, KV, R2, Durable Objects, Observability traces).",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "wrangler-local-mcp": "./dist/cli.js"
+  },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node -e \"import('node:fs').then(fs => fs.chmodSync('dist/cli.js', 0o755))\"",
+    "test": "node --test dist-test/test/*.test.js",
+    "test:build": "tsc -p tsconfig.test.json",
+    "check": "npm run build && npm run test:build && npm test",
+    "clean": "node -e \"import('node:fs').then(fs => { fs.rmSync('dist', { recursive: true, force: true }); fs.rmSync('dist-test', { recursive: true, force: true }); })\""
+  },
+  "keywords": [
+    "cloudflare",
+    "wrangler",
+    "miniflare",
+    "mcp",
+    "model-context-protocol",
+    "d1",
+    "kv",
+    "r2",
+    "durable-objects",
+    "observability",
+    "sqlite",
+    "cli"
+  ],
+  "author": "xudukongju",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xudukongju/wrangler-local-mcp.git"
+  },
+  "homepage": "https://github.com/xudukongju/wrangler-local-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/xudukongju/wrangler-local-mcp/issues"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.14.0",
+    "typescript": "^5.8.2"
+  }
+}
