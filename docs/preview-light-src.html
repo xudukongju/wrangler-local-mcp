@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1440px; height: 900px; }
+  body {
+    font-family: -apple-system, "SF Pro Display", "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+    background: #FAFAF8;
+    color: #232628;
+    padding: 30px 52px 26px 52px;
+    display: flex;
+    flex-direction: column;
+  }
+  .mono { font-family: "SF Mono", Menlo, Consolas, monospace; }
+
+  /* ---------- header ---------- */
+  header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 18px; }
+  .brand { display: flex; flex-direction: column; gap: 10px; }
+  .title-row { display: flex; align-items: center; gap: 14px; }
+  .mark {
+    width: 44px; height: 44px; border-radius: 11px;
+    background: linear-gradient(150deg, #E8781E 0%, #F09518 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(232, 120, 30, 0.22);
+  }
+  h1 { font-size: 30px; font-weight: 680; letter-spacing: -0.4px; color: #1d2124; }
+  .tagline { font-size: 15.5px; color: #55595d; font-weight: 450; max-width: 780px; line-height: 1.45; }
+  .badges { display: flex; gap: 8px; align-items: center; padding-bottom: 4px; }
+  .badge {
+    font-size: 12px; font-weight: 560; color: #6a4a26;
+    background: #FDF2E4; border: 1px solid #F0D9B8; border-radius: 20px;
+    padding: 5px 12px; white-space: nowrap;
+  }
+  .badge.gray { color: #4c5256; background: #F1F2F0; border-color: #E2E4E0; }
+
+  /* ---------- main grid ---------- */
+  main { display: flex; gap: 26px; flex: 1; min-height: 0; }
+
+  .card {
+    background: #FFFFFF;
+    border: 1px solid #E9E7E1;
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(28, 25, 20, 0.03), 0 8px 24px rgba(28, 25, 20, 0.04);
+    padding: 14px 20px;
+  }
+  .card h2 {
+    font-size: 12.5px; font-weight: 650; letter-spacing: 1.4px; text-transform: uppercase;
+    color: #8a7f6f; margin-bottom: 10px; display: flex; align-items: center; gap: 8px;
+  }
+  .accent-dot { width: 7px; height: 7px; border-radius: 50%; background: #E8781E; }
+
+  /* ---------- left: architecture ---------- */
+  .left { width: 490px; flex-shrink: 0; display: flex; flex-direction: column; gap: 12px; }
+  .arch { flex: 1; display: flex; flex-direction: column; }
+  .arch svg { display: block; margin-top: 6px; }
+
+  .caption {
+    font-size: 11.5px; color: #9a938a; line-height: 1.5;
+    padding: 0 2px;
+  }
+  .caption b { color: #7d766c; font-weight: 600; }
+
+  /* ---------- right column ---------- */
+  .right { flex: 1; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+
+  /* inventory table */
+  .inv-table { width: 100%; border-collapse: collapse; font-size: 12.4px; }
+  .inv-table th {
+    text-align: left; font-size: 10.5px; font-weight: 640; letter-spacing: 0.8px; text-transform: uppercase;
+    color: #a09a90; padding: 0 8px 8px 0; border-bottom: 1px solid #EEEBE4;
+  }
+  .inv-table td { padding: 3.5px 8px 3.5px 0; border-bottom: 1px solid #F3F1EB; vertical-align: middle; }
+  .inv-table tr:last-child td { border-bottom: none; }
+  .inv-table .num { text-align: right; color: #585d61; font-size: 12.2px; }
+  .kind { font-weight: 650; color: #373b3e; font-size: 11.6px; width: 34px; }
+  .binding { font-weight: 560; color: #2c3033; }
+  .pill {
+    display: inline-block; font-size: 10.8px; font-weight: 600; border-radius: 11px; padding: 2.5px 9px;
+  }
+  .pill.mapped { color: #1d7a4f; background: #E5F4EC; }
+  .pill.notinit { color: #8a6d1f; background: #FCF3DC; }
+  .pill.unmapped { color: #b04a2b; background: #FCE9E0; }
+
+  /* preflight */
+  .pf-list { display: flex; flex-direction: column; gap: 3.5px; font-size: 12px; color: #3e4346; line-height: 1.4; }
+  .pf-item { display: flex; gap: 9px; align-items: flex-start; }
+  .pf-tag {
+    flex-shrink: 0; font-size: 9.8px; font-weight: 700; letter-spacing: 0.5px;
+    border-radius: 4px; padding: 1.6px 6px; margin-top: 1px; width: 44px; text-align: center;
+  }
+  .pf-tag.ok { color: #1d7a4f; background: #E5F4EC; }
+  .pf-tag.warn { color: #8a6d1f; background: #FCF3DC; }
+  .pf-tag.info { color: #3a6b9e; background: #E8F1F9; }
+  .pf-text { flex: 1; min-width: 0; line-height: 1.32; }
+  .status-strip {
+    display: flex; gap: 8px; margin-bottom: 8px; font-size: 11.5px; font-weight: 600;
+  }
+  .strip-chip { border-radius: 8px; padding: 3.5px 10px; background: #F4F4F0; color: #575b5e; }
+  .strip-chip b { font-weight: 720; }
+  .strip-chip.warn { background: #FCF3DC; color: #7c621c; }
+  .strip-chip.ok { background: #E5F4EC; color: #1d7a4f; }
+  .strip-chip.info { background: #E8F1F9; color: #3a6b9e; }
+
+  /* diff card */
+  .diff-head {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 7px;
+    font-size: 11.6px; color: #575b5e;
+  }
+  .diff-head .arrow { color: #E8781E; font-weight: 700; }
+  .diff-code {
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.2px; line-height: 1.4; color: #2f3437;
+    background: #FBFBF8; border: 1px solid #EEECE5; border-radius: 9px;
+    padding: 8px 13px; white-space: pre; overflow: hidden;
+  }
+  .diff-add { color: #1d7a4f; font-weight: 600; }
+  .diff-key { color: #b0591a; font-weight: 600; }
+
+  /* trace mini-row inside traces area */
+  .trace-row {
+    display: flex; align-items: center; gap: 10px;
+    font-family: "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11.2px; padding: 3.5px 10px; border-radius: 7px; background: #FBFBF8;
+    border: 1px solid #F0EEE7; margin-bottom: 6px;
+  }
+  .trace-row:last-child { margin-bottom: 0; }
+  .trace-outcome { font-weight: 700; font-size: 10.6px; border-radius: 5px; padding: 1.6px 7px; flex-shrink: 0; }
+  .trace-outcome.ok { color: #1d7a4f; background: #E5F4EC; }
+  .trace-outcome.exc { color: #b03020; background: #FBE8E4; }
+  .trace-name { color: #2f3437; font-weight: 560; }
+  .trace-ms { margin-left: auto; color: #8e969c; flex-shrink: 0; }
+
+  footer {
+    margin-top: 14px; display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; color: #9a938a;
+  }
+  footer .cmd { font-family: "SF Mono", Menlo, monospace; font-size: 11.8px; color: #8b8274; }
+  footer .repo { font-family: "SF Mono", Menlo, monospace; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="title-row">
+      <div class="mark">
+        <svg width="26" height="26" viewBox="0 0 26 26" fill="none">
+          <ellipse cx="17.5" cy="13.5" rx="6.5" ry="7.5" fill="rgba(255,255,255,0.92)"/>
+          <path d="M8 5.5a8 8 0 0 0 0 15h11a6 6 0 0 0 .9-11.9A7.5 7.5 0 0 0 8 5.5Z" fill="none"/>
+          <circle cx="17.5" cy="13.5" r="4.4" fill="rgba(255,255,255,0.92)"/>
+          <path d="M3 13.5h6.5M2 9.5h5.5M2.5 17.5h5" stroke="rgba(255,255,255,0.95)" stroke-width="1.9" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <h1>wrangler-local-mcp</h1>
+    </div>
+    <p class="tagline">Read-only dual-mode local state inspector &amp; MCP server for Cloudflare Wrangler / Miniflare v3 —
+      debug D1, KV, R2, Durable Objects and local Observability traces even after <span class="mono" style="font-size:13.5px">wrangler dev</span> has stopped.</p>
+  </div>
+  <div class="badges">
+    <span class="badge">Node ≥ 22.13 · node:sqlite</span>
+    <span class="badge gray">Read-only by default</span>
+    <span class="badge gray">Zero native addons</span>
+    <span class="badge gray">11 MCP tools</span>
+  </div>
+</header>
+
+<main>
+  <!-- LEFT: architecture -->
+  <div class="left">
+    <div class="card arch">
+      <h2><span class="accent-dot"></span>Dual-mode architecture</h2>
+      <svg width="458" height="458" viewBox="0 0 458 458" font-family="-apple-system, SF Pro Display, Helvetica Neue, sans-serif">
+        <defs>
+          <marker id="ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0 0 L8 4 L0 8 z" fill="#C8BFAE"/>
+          </marker>
+          <linearGradient id="org" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#E8781E"/><stop offset="1" stop-color="#F09518"/>
+          </linearGradient>
+        </defs>
+
+        <!-- sources: side by side -->
+        <g>
+          <rect x="8" y="17" width="215" height="72" rx="11" fill="#FFFFFF" stroke="#E4E1D9"/>
+          <rect x="20" y="38" width="30" height="30" rx="8" fill="#FFF3E4"/>
+          <g transform="translate(26,44)" stroke="#C97B22" stroke-width="1.5" fill="none">
+            <ellipse cx="9" cy="4.5" rx="9" ry="3.4"/>
+            <path d="M0 4.5v14c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4v-14"/>
+            <path d="M0 11.5c0 1.9 4 3.4 9 3.4s9-1.5 9-3.4"/>
+          </g>
+          <text x="60" y="40" font-size="13" font-weight="640" fill="#2c3033">Offline state</text>
+          <text x="60" y="58" font-size="10.8" fill="#6b7074">.wrangler/state/v3</text>
+          <text x="60" y="74" font-size="10.8" fill="#6b7074">native node:sqlite</text>
+        </g>
+        <g>
+          <rect x="235" y="17" width="215" height="72" rx="11" fill="#FFFFFF" stroke="#E4E1D9"/>
+          <rect x="247" y="38" width="30" height="30" rx="8" fill="#EAF3EC"/>
+          <circle cx="262" cy="53" r="5.5" fill="#2F9459"/>
+          <text x="287" y="40" font-size="13" font-weight="640" fill="#2c3033">Live Local Explorer</text>
+          <text x="287" y="58" font-size="10.8" fill="#6b7074">/cdn-cgi/local/explorer/api</text>
+          <text x="287" y="74" font-size="10.8" fill="#6b7074">auto-detected when live</text>
+        </g>
+
+        <!-- converging arrows -->
+        <path d="M118 89 C118 128 210 128 210 158" stroke="#C8BFAE" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
+        <path d="M340 89 C340 128 248 128 248 158" stroke="#C8BFAE" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
+
+        <!-- core hub -->
+        <g>
+          <rect x="128" y="162" width="202" height="66" rx="13" fill="url(#org)"/>
+          <text x="229" y="189" font-size="14.5" font-weight="700" fill="#fff" text-anchor="middle">wrangler-local-mcp</text>
+          <text x="229" y="208" font-size="10.6" fill="rgba(255,255,255,0.85)" text-anchor="middle">read-only hint · redaction · guardrails</text>
+        </g>
+
+        <!-- fan-out arrow -->
+        <path d="M229 232 L229 272" stroke="#C8BFAE" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
+
+        <!-- tools -->
+        <g>
+          <rect x="8" y="276" width="442" height="62" rx="11" fill="#FFFFFF" stroke="#E4E1D9"/>
+          <text x="26" y="300" font-size="13.5" font-weight="640" fill="#2c3033">11 read-only MCP tools</text>
+          <text x="26" y="320" font-size="11.4" fill="#6b7074">cf_d1_inspect · cf_kv_list · cf_do_inspect · cf_local_traces · cf_state_diff …</text>
+        </g>
+
+        <path d="M140 338 C140 372 116 376 116 408" stroke="#C8BFAE" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
+        <path d="M318 338 C318 372 342 376 342 408" stroke="#C8BFAE" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>
+
+        <!-- consumers -->
+        <g>
+          <rect x="8" y="412" width="213" height="46" rx="10" fill="#F4F4F0" stroke="#E4E1D9"/>
+          <text x="114" y="439" font-size="12.6" font-weight="620" fill="#3e4346" text-anchor="middle">Claude Code · Cursor</text>
+        </g>
+        <g>
+          <rect x="237" y="412" width="213" height="46" rx="10" fill="#F4F4F0" stroke="#E4E1D9"/>
+          <text x="343" y="439" font-size="12.6" font-weight="620" fill="#3e4346" text-anchor="middle">Codex CLI · doctor CLI</text>
+        </g>
+      </svg>
+    </div>
+    <p class="caption"><b>Real output, not mockups.</b> All cards on the right were rendered from actual runs of
+      <span class="mono">doctor</span>, <span class="mono">inspect</span>, <span class="mono">snapshot</span> and <span class="mono">diff</span>
+      against a worker fixture with D1, KV, R2, Durable Objects and a WAL-mode Observability store.</p>
+  </div>
+
+  <!-- RIGHT: real output cards -->
+  <div class="right">
+    <div class="card">
+      <h2><span class="accent-dot"></span>doctor — local state inventory · demo-worker (offline)</h2>
+      <table class="inv-table">
+        <thead>
+          <tr><th></th><th>Binding</th><th>Status</th><th style="text-align:right">Contents</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="kind">D1</td><td class="binding mono">APP_DB</td>
+            <td><span class="pill mapped">mapped</span></td>
+            <td class="num mono">tables=2 · migrations=1 · users rows=2</td>
+          </tr>
+          <tr>
+            <td class="kind">D1</td><td class="binding mono">ARCHIVE_DB</td>
+            <td><span class="pill notinit">not_initialized</span></td>
+            <td class="num mono">tables=0 · migrations=0</td>
+          </tr>
+          <tr>
+            <td class="kind">D1</td><td class="binding mono">999999999999…</td>
+            <td><span class="pill unmapped">unmapped</span></td>
+            <td class="num mono">orphan store · legacy_items rows=1</td>
+          </tr>
+          <tr>
+            <td class="kind">KV</td><td class="binding mono">CACHE_KV</td>
+            <td><span class="pill mapped">mapped</span></td>
+            <td class="num mono">entries=3 · blobs=yes · session:old expired</td>
+          </tr>
+          <tr>
+            <td class="kind">R2</td><td class="binding mono">ASSETS_BUCKET</td>
+            <td><span class="pill mapped">mapped</span></td>
+            <td class="num mono">objects=1 · images/hero.png 4 KiB</td>
+          </tr>
+          <tr>
+            <td class="kind">DO</td><td class="binding mono">SessionHub</td>
+            <td><span class="pill mapped">mapped</span></td>
+            <td class="num mono">instances=1 · alarms=2 · room-alpha _cf_KV=2 (V8)</td>
+          </tr>
+          <tr>
+            <td class="kind">OBS</td><td class="binding mono">2cfc22cd9716…</td>
+            <td><span class="pill mapped">mapped</span></td>
+            <td class="num mono">spans=2 · logs=2 · errors=1 · JSONB attributes</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <h2><span class="accent-dot"></span>doctor — preflight checks · status WARN</h2>
+      <div class="status-strip">
+        <span class="strip-chip ok"><b>1</b> ok</span>
+        <span class="strip-chip warn"><b>6</b> warn</span>
+        <span class="strip-chip"><b>0</b> fail</span>
+        <span class="strip-chip info"><b>1</b> info</span>
+      </div>
+      <div class="pf-list">
+        <div class="pf-item"><span class="pf-tag ok">OK</span><span class="pf-text">Loaded wrangler.jsonc (jsonc) for worker "demo-worker".</span></div>
+        <div class="pf-item"><span class="pf-tag warn">WARN</span><span class="pf-text">1 key(s) from example env template are missing in local .dev.vars / wrangler vars (names only).</span></div>
+        <div class="pf-item"><span class="pf-tag warn">WARN</span><span class="pf-text">Found 1 unmapped local SQLite store(s) not matching current wrangler bindings (D1=1, KV=0, R2=0).</span></div>
+        <div class="pf-item"><span class="pf-tag warn">WARN</span><span class="pf-text">D1 binding "APP_DB" has 1 unapplied migration file(s) in migrations.</span></div>
+        <div class="pf-item"><span class="pf-tag warn">WARN</span><span class="pf-text">1 overdue Durable Object alarm(s) pending in local metadata.sqlite.</span></div>
+        <div class="pf-item"><span class="pf-tag info">INFO</span><span class="pf-text">No active wrangler dev Local Explorer detected — offline read-only mode.</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="accent-dot"></span>inspect --traces &amp; diff — observability + snapshot delta</h2>
+      <div class="trace-row">
+        <span class="trace-outcome exc">exception</span>
+        <span class="trace-name">POST /api/fail</span>
+        <span style="color:#a09a90">jsonb · 500 · TypeError: bad payload with Bearer [REDACTED:TOKEN]</span>
+        <span class="trace-ms">32 ms</span>
+      </div>
+      <div class="trace-row" style="margin-bottom:9px">
+        <span class="trace-outcome ok">ok</span>
+        <span class="trace-name">GET /api/items</span>
+        <span style="color:#a09a90">jsonb · 200 · authorization [REDACTED]</span>
+        <span class="trace-ms">14 ms</span>
+      </div>
+      <div class="diff-head mono">
+        <span>diff 2026-12-07_01-25-15_baseline_3943b3</span>
+        <span class="arrow">→</span>
+        <span>live</span>
+        <span style="margin-left:auto;color:#b0591a;font-weight:650">Changes detected: YES</span>
+      </div>
+      <div class="diff-code">D1 changes: 1 store(s)
+  <span class="diff-key">APP_DB</span>: <span class="diff-add">+tables=[notes]</span> -tables=[]
+  rowDeltas  notes  before=0  after=1  delta=+1
+             users  before=2  after=3  delta=+1</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <span class="cmd">$ wrangler-local-mcp doctor ./demo-worker &nbsp;·&nbsp; inspect --traces &nbsp;·&nbsp; snapshot --label baseline &nbsp;·&nbsp; diff baseline</span>
+  <span class="repo">github.com/xudukongju/wrangler-local-mcp</span>
+</footer>
+
+</body>
+</html>

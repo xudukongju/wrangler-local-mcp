@@ -4,6 +4,12 @@ Read-only dual-mode MCP server and diagnostic CLI for **Cloudflare Wrangler / Mi
 
 Built for AI coding agents (Claude Code, Codex CLI, Cursor, Windsurf) and developers debugging local Workers, D1, KV, R2, Durable Objects, and Wrangler 4.118+ Observability traces — even when `wrangler dev` is stopped or crashed.
 
+<p align="center">
+  <img src="docs/preview-light.png" alt="wrangler-local-mcp: dual-mode architecture and real doctor/preflight/trace/snapshot-diff CLI output" width="960">
+</p>
+
+<sub>Preview rendered from real `doctor`, `inspect --traces`, `snapshot` and `diff` CLI runs against a fixture worker with D1, KV, R2, Durable Objects and a WAL-mode Observability store — no mockups.</sub>
+
 - **Zero native compilation dependencies**: Uses Node.js `>=22.13.0` built-in `node:sqlite` (`DatabaseSync`, unflagged since 22.13.0) and `node:v8` (`v8.deserialize`) — no `better-sqlite3` or `node-gyp`.
 - **Read-only by default**: Every SQLite handle enforces `readOnly: true`, `PRAGMA query_only = ON`, and `PRAGMA busy_timeout = 1000`, keeping `.sqlite` and `-wal` files byte-for-byte untouched. D1 SQL queries block writes, multi-statement queries, `ATTACH`, and `LOAD_EXTENSION`.
 - **Secret-safe (best-effort)**: `.dev.vars` preflight compares key names only (values are never read or returned). Outputs apply best-effort redaction for Bearer/Basic tokens, JWTs, common API key prefixes, PEM private keys, and sensitive field names.
