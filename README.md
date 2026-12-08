@@ -1,5 +1,7 @@
 # wrangler-local-mcp
 
+[![wrangler-local-mcp MCP server](https://glama.ai/mcp/servers/xudukongju/wrangler-local-mcp/badges/score.svg)](https://glama.ai/mcp/servers/xudukongju/wrangler-local-mcp)
+
 Read-only dual-mode MCP server and diagnostic CLI for **Cloudflare Wrangler / Miniflare v3** local development state.
 
 Built for AI coding agents (Claude Code, Codex CLI, Cursor, Windsurf) and developers debugging local Workers, D1, KV, R2, Durable Objects, and Wrangler 4.118+ Observability traces — even when `wrangler dev` is stopped or crashed.
@@ -14,6 +16,13 @@ Built for AI coding agents (Claude Code, Codex CLI, Cursor, Windsurf) and develo
 - **Read-only by default**: Every SQLite handle enforces `readOnly: true`, `PRAGMA query_only = ON`, and `PRAGMA busy_timeout = 1000`, keeping `.sqlite` and `-wal` files byte-for-byte untouched. D1 SQL queries block writes, multi-statement queries, `ATTACH`, and `LOAD_EXTENSION`.
 - **Secret-safe (best-effort)**: `.dev.vars` preflight compares key names only (values are never read or returned). Outputs apply best-effort redaction for Bearer/Basic tokens, JWTs, common API key prefixes, PEM private keys, and sensitive field names.
 - **Offline + Live dual-mode**: Reads `.wrangler/state/v3` (including active WAL/SHM files) directly when `wrangler dev` is offline, and detects a live Local Explorer endpoint (`/cdn-cgi/local/explorer/api`) when running.
+
+## Inspect on Glama
+
+This server is listed at [glama.ai/mcp/servers/xudukongju/wrangler-local-mcp](https://glama.ai/mcp/servers/xudukongju/wrangler-local-mcp), where you can:
+
+- browse the server's tools and check its quality score
+- test the server online using [MCP Inspector](https://glama.ai/mcp/inspector)
 
 ## Capability Matrix
 
