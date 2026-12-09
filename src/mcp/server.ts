@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { z } from "zod";
@@ -16,7 +19,22 @@ import {
 import { createSnapshot, diffSnapshots, listSnapshots } from "../state/snapshot.js";
 
 export const SERVER_NAME = "wrangler-local-mcp";
-export const SERVER_VERSION = "0.1.0";
+
+function resolveServerVersion(): string {
+  try {
+    // src/mcp/server.ts -> src/mcp/.. -> src/.. -> repo root; dist/mcp/server.js resolves the same way.
+    const pkgPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "package.json");
+    const pkg = JSON.parse(readFileSync(pkgPath, "utf8")) as { version?: unknown };
+    if (typeof pkg.version === "string" && pkg.version.length > 0) {
+      return pkg.version;
+    }
+  } catch {
+    // Fall through to the fallback constant when package.json is unavailable.
+  }
+  return "0.1.1";
+}
+
+export const SERVER_VERSION = resolveServerVersion();
 
 const READ_ONLY_ANNOTATIONS = {
   readOnlyHint: true,

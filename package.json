@@ -1,6 +1,7 @@
 {
   "name": "wrangler-local-mcp",
-  "version": "0.1.0",
+  "version": "0.1.1",
+  "mcpName": "io.github.xudukongju/wrangler-local-mcp",
   "description": "Read-only dual-mode MCP server and diagnostic CLI for Cloudflare Wrangler / Miniflare v3 local development state (D1, KV, R2, Durable Objects, Observability traces).",
   "license": "MIT",
   "type": "module",

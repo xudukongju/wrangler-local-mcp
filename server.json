@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.xudukongju/wrangler-local-mcp",
+  "title": "wrangler-local-mcp",
+  "description": "Read-only local Cloudflare Wrangler state inspector (D1, KV, R2, Durable Objects, traces).",
+  "repository": {
+    "url": "https://github.com/xudukongju/wrangler-local-mcp",
+    "source": "github"
+  },
+  "version": "0.1.1",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "wrangler-local-mcp",
+      "version": "0.1.1",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

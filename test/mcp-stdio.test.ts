@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import { createSyntheticWranglerFixture } from "./fixtures.js";
+
+const pkgVersion = (JSON.parse(readFileSync(path.resolve(process.cwd(), "package.json"), "utf8")) as { version: string }).version;
 
 interface JsonRpcResponse {
   jsonrpc: "2.0";
@@ -105,7 +108,7 @@ test("MCP stdio end-to-end: initialize -> tools/list (11 tools) -> tools/call", 
     assert.equal(init.error, undefined);
     const initResult = init.result as { serverInfo: { name: string; version: string } };
     assert.equal(initResult.serverInfo.name, "wrangler-local-mcp");
-    assert.equal(initResult.serverInfo.version, "0.1.0");
+    assert.equal(initResult.serverInfo.version, pkgVersion);
 
     client.notify("notifications/initialized");
 
