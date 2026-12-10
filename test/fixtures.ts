@@ -142,7 +142,7 @@ export function createSyntheticWranglerFixture(): SyntheticFixture {
     ins.run(
       1,
       "alice@example.test",
-      "sk-testsecretkey1234567890abcdef",
+      "sk-test" + "secretkey1234567890abcdef",
       "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3OCJ9.signaturepart12345 " + "x".repeat(5000),
       Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
     );

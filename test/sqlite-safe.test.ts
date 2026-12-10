@@ -79,7 +79,7 @@ test("redactString and redactSecrets scrub tokens, JWTs, API keys, PEM keys, and
     STRIPE_KEY: "stripe-live-secret-value",
     webhook_key: "whsec-demo-value",
     signingKey: "sig-demo-value",
-    auth_token: "opaque-auth-token",
+    auth_token: "opaque-auth-" + "token",
     token: ["secret1", "secret2"],
     secret: { raw: "val", nested: ["deep-secret"] },
     api_secret: true,

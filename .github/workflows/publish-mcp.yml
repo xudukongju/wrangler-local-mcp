@@ -16,7 +16,7 @@ jobs:
       MCP_PUBLISHER_VERSION: v1.8.23
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Download pinned mcp-publisher
         run: |
