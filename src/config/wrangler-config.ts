@@ -48,6 +48,13 @@ export interface DevVarsKeyInventory {
   keys: string[];
 }
 
+export interface BindingSectionInventory {
+  d1Databases: D1BindingConfig[];
+  kvNamespaces: KvBindingConfig[];
+  r2Buckets: R2BindingConfig[];
+  durableObjects: DurableObjectBindingConfig[];
+}
+
 export interface WranglerConfigSummary {
   configPath: string | null;
   configFormat: "jsonc" | "json" | "toml" | null;
@@ -66,6 +73,8 @@ export interface WranglerConfigSummary {
   kvNamespaces: KvBindingConfig[];
   r2Buckets: R2BindingConfig[];
   durableObjects: DurableObjectBindingConfig[];
+  topLevelBindings: BindingSectionInventory;
+  envBindings: Record<string, BindingSectionInventory>;
   migrations: MigrationConfig[];
   workflows: WorkflowBindingConfig[];
   varsKeys: string[];
@@ -908,6 +917,13 @@ export function loadWranglerProject(dir: string, envName?: string): WranglerConf
     kvNamespaces: [],
     r2Buckets: [],
     durableObjects: [],
+    topLevelBindings: {
+      d1Databases: [],
+      kvNamespaces: [],
+      r2Buckets: [],
+      durableObjects: [],
+    },
+    envBindings: {},
     migrations: [],
     workflows: [],
     varsKeys: [],
@@ -933,7 +949,29 @@ export function loadWranglerProject(dir: string, envName?: string): WranglerConf
   const envSection = envName && isPlainObject(envMap[envName]) ? (envMap[envName] as Record<string, unknown>) : null;
   const effective: Record<string, unknown> = envSection ? { ...raw, ...envSection } : raw;
 
+  const topLevelBindings: BindingSectionInventory = {
+    d1Databases: extractD1(raw),
+    kvNamespaces: extractKv(raw),
+    r2Buckets: extractR2(raw),
+    durableObjects: extractDo(raw),
+  };
+
+  const envBindings: Record<string, BindingSectionInventory> = {};
+  for (const key of environments) {
+    const rawEnv = isPlainObject(envMap[key]) ? (envMap[key] as Record<string, unknown>) : {};
+    envBindings[key] = {
+      d1Databases: extractD1(rawEnv),
+      kvNamespaces: extractKv(rawEnv),
+      r2Buckets: extractR2(rawEnv),
+      durableObjects: extractDo(rawEnv),
+    };
+  }
+
   const varsObj = isPlainObject(effective["vars"]) ? effective["vars"] : {};
+  const effectiveD1 = extractD1(effective);
+  const effectiveKv = extractKv(effective);
+  const effectiveR2 = extractR2(effective);
+  const effectiveDo = extractDo(effective);
 
   return {
     ...base,
@@ -944,10 +982,12 @@ export function loadWranglerProject(dir: string, envName?: string): WranglerConf
     accountId: asString(effective["account_id"]) ?? asString(raw["account_id"]) ?? null,
     observabilityEnabled: extractObservabilityEnabled(effective) || extractObservabilityEnabled(raw),
     environments,
-    d1Databases: extractD1(effective).length > 0 ? extractD1(effective) : extractD1(raw),
-    kvNamespaces: extractKv(effective).length > 0 ? extractKv(effective) : extractKv(raw),
-    r2Buckets: extractR2(effective).length > 0 ? extractR2(effective) : extractR2(raw),
-    durableObjects: extractDo(effective).length > 0 ? extractDo(effective) : extractDo(raw),
+    d1Databases: effectiveD1.length > 0 ? effectiveD1 : topLevelBindings.d1Databases,
+    kvNamespaces: effectiveKv.length > 0 ? effectiveKv : topLevelBindings.kvNamespaces,
+    r2Buckets: effectiveR2.length > 0 ? effectiveR2 : topLevelBindings.r2Buckets,
+    durableObjects: effectiveDo.length > 0 ? effectiveDo : topLevelBindings.durableObjects,
+    topLevelBindings,
+    envBindings,
     migrations: extractMigrations(raw),
     workflows: extractWorkflows(effective).length > 0 ? extractWorkflows(effective) : extractWorkflows(raw),
     varsKeys: Object.keys(varsObj).sort(),

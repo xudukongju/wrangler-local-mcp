@@ -35,7 +35,7 @@ This server is listed at [glama.ai/mcp/servers/xudukongju/wrangler-local-mcp](ht
 | Durable Objects SQLite tables + `_cf_KV` (V8) + `_cf_ALARM` | Yes | No | SQLite tables only (no `_cf_KV` decode) |
 | Local Observability traces/logs (SQLite JSONB + WAL) | Yes | Cloud logs only | Partial |
 | State snapshots (`.sqlite`+`-wal`+`-shm`) & structured diff | Yes | No | No |
-| Multi-project discovery & key-only `.dev.vars` preflight | Yes | No | No |
+| Multi-project discovery, KV/D1/env preflight & key-only `.dev.vars` checks | Yes | No | No |
 | Zero native addons (`node:sqlite`, Node >=22.13) | Yes | N/A | Bundled in Wrangler |
 
 ## Quick Start
@@ -93,7 +93,7 @@ All tools declare `readOnlyHint: true` and never modify `.sqlite` or `-wal` data
 | Tool | Purpose |
 | --- | --- |
 | `cf_local_discover` | Discover Wrangler projects (single or monorepo), inventory local state + WAL sizes, probe live Local Explorer |
-| `cf_preflight_check` | Validate config, reconcile `.dev.vars` keys (names only), detect unmapped stores, large WALs, pending migrations, alarms, and trace errors |
+| `cf_preflight_check` | Validate config, check KV/D1 binding IDs & preview isolation, detect `env.<name>` non-inheritable binding drift, reconcile `.dev.vars` keys (names only), detect unmapped stores, large WALs, pending migrations, alarms, and trace errors |
 | `cf_d1_inspect` | Inspect D1 bindings (mapped, uninitialized, unmapped), tables, columns, row counts, indexes, and `d1_migrations` |
 | `cf_d1_query` | Run guarded single-statement read-only SQL (`SELECT`/`WITH`/`EXPLAIN`/read-only `PRAGMA`), default `LIMIT 100`, 4 KB cell cap, redaction |
 | `cf_kv_list` | List KV entries, expiration status, metadata, and blob sizes across mapped and unmapped namespaces |
@@ -103,6 +103,14 @@ All tools declare `readOnlyHint: true` and never modify `.sqlite` or `-wal` data
 | `cf_local_traces` | Query Wrangler 4.118+ local observability `spans` and `logs` (including active WAL), decoding SQLite JSONB `attributes` |
 | `cf_state_snapshot` | Copy `.sqlite` + `-wal` + `-shm` triplets and structural fingerprints into isolated `.wrangler-local-mcp/snapshots/<id>/` |
 | `cf_state_diff` | Diff two snapshots, or a baseline snapshot against live `.wrangler/state/v3` |
+
+### Preflight Binding & Environment Checks
+
+`doctor` and `cf_preflight_check` run static config diagnostics alongside local state checks:
+
+- **KV namespace guards**: Flags `kv_namespaces` entries missing `id` (and missing `preview_id` in preview/multi-env configs, preventing Cloudflare deploy error `10021`), `id === preview_id` production write hazards, and duplicate KV namespace ID collisions across bindings.
+- **D1 database guards**: Flags `d1_databases` entries missing `database_id`, `database_id === preview_database_id`, multiple bindings pointing to the same `database_id` / `preview_database_id`, and production-only D1 IDs without preview isolation.
+- **Wrangler `env.<name>` binding drift**: Because Wrangler does not inherit top-level `kv_namespaces`, `d1_databases`, `r2_buckets`, or `durable_objects` into named environments, preflight warns whenever a named `env.<name>` omits top-level binding types or names (and fails fast if `--env <name>` is undefined).
 
 ## Safety Boundaries
 

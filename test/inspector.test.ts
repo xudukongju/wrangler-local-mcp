@@ -38,6 +38,9 @@ test("inspector end-to-end: discover, preflight, D1, KV, R2, DO, and Observabili
     const serialized = JSON.stringify(pre);
     assert.ok(!serialized.includes(fx.secretSentinel), "Secret sentinel leaked in preflight report!");
     assert.ok(!serialized.includes("local-override-secret-value"), "Local override value leaked!");
+    assert.ok(pre.checks.some((c) => c.id === "bindings.kv.missing_preview_id" && c.severity === "warn"));
+    assert.ok(pre.checks.some((c) => c.id === "bindings.d1.missing_preview_database_id" && c.severity === "warn"));
+    assert.ok(pre.checks.some((c) => c.id === "env.binding_drift.staging" && c.severity === "warn"));
     assert.ok(pre.checks.some((c) => c.id === "secrets.missing_dev_vars_keys"));
     assert.ok(pre.checks.some((c) => c.id === "secrets.vars_overlap"));
     assert.ok(pre.checks.some((c) => c.id === "storage.unmapped_stores"));

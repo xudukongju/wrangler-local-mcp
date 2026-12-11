@@ -31,7 +31,7 @@ function resolveServerVersion(): string {
   } catch {
     // Fall through to the fallback constant when package.json is unavailable.
   }
-  return "0.1.1";
+  return "0.1.2";
 }
 
 export const SERVER_VERSION = resolveServerVersion();
@@ -117,7 +117,7 @@ export function createWranglerLocalMcpServer(): McpServer {
     {
       title: "Cloudflare Local Preflight Check",
       description:
-        "Run read-only preflight diagnostics on a Wrangler project: config validation, .dev.vars key-only reconciliation (never reads values), unmapped local SQLite stores, large uncheckpointed WAL warnings, pending D1 migrations, Durable Object alarms, and local observability error counts.",
+        "Run read-only preflight diagnostics on a Wrangler project: config validation, KV/D1 binding ID and preview isolation checks (missing id/database_id, id === preview_id, duplicate ID collisions), named env.<name> non-inheritable binding drift detection, .dev.vars key-only reconciliation (never reads values), unmapped local SQLite stores, large uncheckpointed WAL warnings, pending D1 migrations, Durable Object alarms, and local observability error counts.",
       inputSchema: {
         dir: z.string().optional().describe("Wrangler project directory (defaults to cwd)."),
         env: z.string().optional().describe("Optional wrangler [env.<name>] target."),

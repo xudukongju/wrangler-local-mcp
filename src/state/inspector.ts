@@ -26,6 +26,7 @@ import {
 } from "./sqlite-safe.js";
 import { decodeDoKvValue, decodeKvBlob, decodeSpanAttributes, type DecodedPayload } from "./decoders.js";
 import { probeLocalExplorer, type ExplorerProbeResult } from "./explorer-bridge.js";
+import { analyzeBindingPreflight } from "./preflight-bindings.js";
 
 const LARGE_WAL_WARN_BYTES = 1024 * 1024; // 1 MiB
 
@@ -59,7 +60,7 @@ export interface DiscoverResult {
 export interface PreflightCheckItem {
   id: string;
   severity: "ok" | "warn" | "fail" | "info";
-  category: "config" | "secrets" | "storage" | "migrations" | "durable_objects" | "observability" | "runtime";
+  category: "config" | "bindings" | "secrets" | "storage" | "migrations" | "durable_objects" | "observability" | "runtime";
   message: string;
   details?: Record<string, unknown>;
 }
@@ -1425,6 +1426,9 @@ export async function preflightCheck(
         message: `Configured main entrypoint does not exist: ${config.main}`,
       });
     }
+
+    // 1b. Static KV/D1 binding ID, preview isolation, and env.<name> non-inheritable drift checks
+    checks.push(...analyzeBindingPreflight(config, { env: options.env }));
   }
 
   // 2. `.dev.vars` key-only reconciliation (NEVER reads or returns values)
