@@ -2,6 +2,8 @@
 
 [![wrangler-local-mcp MCP server](https://glama.ai/mcp/servers/xudukongju/wrangler-local-mcp/badges/score.svg)](https://glama.ai/mcp/servers/xudukongju/wrangler-local-mcp)
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-xudukongju-wrangler-local-mcp-407a2f17/badge.svg)](https://www.tensorblock.co/mcp/servers/github-xudukongju-wrangler-local-mcp-407a2f17)
+
 Read-only dual-mode MCP server and diagnostic CLI for **Cloudflare Wrangler / Miniflare v3** local development state.
 
 Built for AI coding agents (Claude Code, Codex CLI, Cursor, Windsurf) and developers debugging local Workers, D1, KV, R2, Durable Objects, and Wrangler 4.118+ Observability traces — even when `wrangler dev` is stopped or crashed.
